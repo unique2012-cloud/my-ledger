@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'">
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MY LEDGER">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#E9E8E4"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#1F2024">
+<title>MY LEDGER</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#E9E8E4,#1F2024);--ink:light-dark(#1F2023,#F2F2F3);--mute:light-dark(#5A5B60,#A9ABB2);--line:light-dark(#C3C2BC,#454850);--red:light-dark(#B92B1C,#FF7263);--green:light-dark(#1C6646,#72CFA3);--blue:light-dark(#1D5A9E,#86BAF5);--c1:light-dark(#C46A1B,#D9822F);--c2:light-dark(#1D5A9E,#5B9BE0);--c3:light-dark(#2E8B6A,#2F9C78);--c4:light-dark(#5A5B60,#A9ABB2);--lo:light-dark(#C8C7C2,#141518);--hi:light-dark(#FFF,#2E3037);--up:6px 6px 14px var(--lo),-6px -6px 14px var(--hi);--us:3px 3px 8px var(--lo),-3px -3px 8px var(--hi);--dn:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-x:clip;font-variant-numeric:tabular-nums}
+main{max-width:480px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 18px 120px;display:grid;gap:18px}
+h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.02em}h2{font-size:17px}
+button,input{font:inherit;color:inherit;border:0;background:none;margin:0}button{cursor:pointer;font-weight:600}
+button:disabled{opacity:.35}:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+section{border-radius:26px;padding:18px 20px;box-shadow:var(--up)}
+.m{color:var(--mute);font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.b{display:flex;align-items:center;justify-content:center;min-height:50px;width:100%;border-radius:25px;box-shadow:var(--us);font-weight:600;cursor:pointer;text-align:center}.b.k{background:var(--ink);color:var(--bg);box-shadow:none}label.b:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.ok{color:var(--green)}.no{color:var(--red)}
+</style></head><body>
+<style>
+#gate{min-height:86vh;align-content:center}#gate section{display:grid;gap:14px;text-align:center;padding:30px 24px}#pw{height:54px;width:100%;border-radius:18px;box-shadow:var(--dn);text-align:center;font-size:19px}#gm{min-height:24px;font-size:15px}
+</style>
+<main id="gate" hidden><section><h1>MY LEDGER</h1><p class="m" id="gt"></p>
+<form id="gf"><input id="pw" type="password" autocomplete="off" placeholder="비밀번호" aria-label="비밀번호"><button class="b k" id="gb">열기</button></form>
+<label class="b"><span id="gl"></span><input id="f0" type="file" class="sr"></label><p id="gm" role="status"></p></section></main>
+<main id="app" hidden>
+<style>
+header{display:flex;align-items:center;justify-content:space-between}.mo{display:flex;align-items:center;gap:6px}.mo b{min-width:52px;text-align:center}.mo button{width:44px;height:44px;border-radius:50%;box-shadow:var(--us);font-size:20px;line-height:1}
+.big{font-size:42px;font-weight:700;line-height:1.15;letter-spacing:-.03em}.big small{font-size:20px;margin-left:3px}
+.bar{height:14px;border-radius:7px;box-shadow:var(--dn);margin:14px 0 8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:7px;background:var(--ink);transition:width .3s}
+.two{display:flex;justify-content:space-between;font-size:15px}
+</style>
+<header><h1>MY LEDGER</h1><div class="mo"><button id="pv" type="button" aria-label="이전 달">‹</button><b id="mo"></b><button id="nx" type="button" aria-label="다음 달">›</button></div></header>
+<section aria-live="polite"><p class="m">이번 달 남는 돈</p><p class="big" id="left"></p><div class="bar"><i id="pct"></i></div><div class="two"><span>나간 돈 <b id="out"></b></span><span>실수령액 <b id="net"></b></span></div></section>
+<style>
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--line)}.li:first-child{border:0}.li small{display:block;color:var(--mute);font-size:13px;line-height:1.3}.li b{font-size:17px}.li.t b,.li.t span{font-weight:700;color:var(--red)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+</style>
+<section><h2>나가는 돈</h2><div id="sum"></div></section>
+<style>
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.dy{display:flex;justify-content:space-between;margin:14px 0 6px;font-size:14px;color:var(--mute)}.dy b{color:var(--ink)}
+.it{display:flex;width:100%;align-items:center;gap:8px;min-height:44px;margin-top:6px;padding:0 14px;border-radius:14px;text-align:left}.it span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<section><div class="hd"><h2>쓴 것</h2><span class="m">누르면 고칠 수 있어요</span></div><div id="list"></div></section>
+<style>
+.ts{display:grid;gap:12px}
+</style>
+<section class="ts"><h2>PC와 맞추기</h2><p id="qs"></p><button id="sv" class="b" type="button">PC로 보낼 파일 저장</button><p class="m" id="at"></p>
+<label class="b">PC 가계부 다시 열기<input id="fi" type="file" class="sr"></label><p id="r1" class="m" role="status"></p></section>
+<button id="lk" type="button" class="m" style="min-height:44px">잠그기</button>
+</main>
+<style>
+.add{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;background:linear-gradient(transparent,var(--bg) 35%);pointer-events:none}.add button{pointer-events:auto;width:100%;max-width:444px;height:56px;border-radius:28px;background:var(--ink);color:var(--bg);font-size:17px}
+dialog{border:0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:480px;border-radius:28px 28px 0 0;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}
+form{display:grid;gap:12px}form input{height:52px;width:100%;border-radius:18px;padding:0 16px;box-shadow:var(--dn);font-size:17px}#fa{text-align:right;font-size:24px;font-weight:700;height:60px}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:26px;box-shadow:var(--dn)}.cd button{height:46px;border-radius:23px;color:var(--mute)}.cd button[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--k) 34%,var(--bg));box-shadow:inset 0 0 0 2px var(--k)}
+.bt{display:flex;gap:10px}.bt button{flex:1;height:52px;border-radius:26px;box-shadow:var(--us)}.bt .go{flex:2;background:var(--ink);color:var(--bg)}#dl{color:var(--red)}
+</style>
+<div class="add" id="ad" hidden><button id="op" type="button">+ 적기</button></div>
+<dialog id="dg" aria-labelledby="dt"><form id="fm"><div class="hd"><h2 id="dt">적기</h2><span class="m" id="ms" role="status"></span></div>
+<div class="cd" id="cd" role="group" aria-label="카드"></div>
+<input id="fa" inputmode="numeric" autocomplete="off" placeholder="금액" aria-label="금액"><input id="fn" maxlength="100" autocomplete="off" placeholder="품목" aria-label="품목" enterkeyhint="done"><input id="fd" type="date" aria-label="날짜">
+<div class="bt"><button type="button" id="dl" hidden>지우기</button><button type="button" id="cl">닫기</button><button class="go" id="go">넣기</button></div></form></dialog>
+<script src="date.js"></script><script src="led.js"></script><script src="lock.js"></script>
+<script>
+{
+const L=LDC,D=D8,$=i=>document.getElementById(i),W=n=>Math.round(n).toLocaleString('ko-KR').replace('-','−'),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),K={현대:'--c1',삼성:'--c2',현금:'--c3',이체:'--c4'};
+const now=new Date(),today=D.iso(now),ym=today.slice(0,7),last=Number(today.slice(8)),day=n=>ym+'-'+D.pad(Math.max(1,last-n)),pm=L.ym(L.idx(ym)-1);
+
+// base: PC에서 온 가계부, ops: 폰에서 적었지만 PC가 아직 받지 않은 일. 화면은 둘을 합쳐서 보여 준다
+let s={S:null,m:ym,k:'현대',ed:''},base=null,box=null,ops=[],at='',saved=0,hid=0,line=Promise.resolve(),keeps=true;
+const mem={},put=(k,v)=>{mem[k]=v;try{localStorage.setItem('ml.'+k,v)}catch(e){keeps=false}},get=k=>{try{return localStorage.getItem('ml.'+k)??mem[k]??null}catch(e){keeps=false;return mem[k]??null}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+const js=t=>{try{return JSON.parse(t)}catch(e){return null}},isPc=v=>!!(v&&v.app==='MY LEDGER'&&v.kind==='pc'&&v.pw&&v.rc&&v.iv&&v.data);
+const say=(i,c,t)=>{$(i).className=c;$(i).textContent=t},when=t=>{const d=new Date(t);return `${d.getMonth()+1}월 ${d.getDate()}일 ${D.pad(d.getHours())}:${D.pad(d.getMinutes())}`};
+const mix=()=>{s.S=L.join(base,ops).S};
+// 아직 보내지 않은 것도 잠가서 이 폰에 남긴다
+const keep=()=>{const b=box,o=ops.slice();line=line.then(async()=>put('q',JSON.stringify(await LOCK.seal(b,{ops:o})))).catch(()=>{keeps=false});return line.then(note)};
+const act=o=>{ops.push({u:uid(),t:Math.max(Date.now(),(ops.length?ops[ops.length-1].t:0)+1),...o});saved=0;mix();keep()};
+const note=()=>{const n=ops.length;say('qs',n?(saved===n?'ok':''):'m',!n?'PC로 보낼 것이 없어요.':saved===n?`${n}건을 파일로 저장했어요. PC가 받은 뒤 가계부를 다시 열면 이 표시가 없어져요.`:`PC로 보낼 것 ${n}건이 있어요.${keeps?'':' 이 화면을 닫으면 사라지니 꼭 저장해 주세요.'}`);$('sv').classList.toggle('k',!!n&&saved!==n);$('sv').disabled=!n;$('at').textContent=`지금 보는 가계부: ${when(at)}에 PC에서 저장한 것`};
+const show=k=>{$('gate').hidden=k!=='gate';$('app').hidden=$('ad').hidden=k!=='app'};
+const gate=(c,t)=>{const v=js(get('base')),has=isPc(v);box=base=s.S=null;ops=[];if($('dg').open)$('dg').close();show('gate');$('pw').value='';$('gf').hidden=!has;$('gt').textContent=has?`${when(v.at)}에 PC에서 저장한 가계부예요. PC에서 쓰는 비밀번호로 여세요.`:'OneDrive의 MY LEDGER 폴더에 있는 "PC 가계부" 파일을 열어 주세요.';$('gl').textContent=has?'새 파일로 바꾸기':'PC 가계부 파일 열기';say('gm',c||'m',t||'')};
+// 비밀번호로 열고, 이미 PC에 들어간 일은 보낼 것에서 뺀다
+const enter=async pw=>{const v=js(get('base')),b=await LOCK.open(v,pw,'');if(!b)return false;const d=await LOCK.read(b,v),q=js(get('q'));let o=[],lost=false;if(q){try{const r=await LOCK.open(q,pw,'');o=(await LOCK.read(r||b,q)).ops}catch(e){try{o=(await LOCK.read(b,q)).ops}catch(e2){lost=true;put('q.old',JSON.stringify(q))}}}box=b;use(d,v.at,o);if(lost)say('r1','no','예전 비밀번호로 적어 둔 것이 있는데 열지 못했어요. 지우지 않고 폰에 남겨 뒀어요.');return true};
+const use=(d,a,o)=>{base=Object.assign(L.EMPTY(),d);at=a;const did=new Set(base.P||[]);ops=o.filter(x=>!did.has(x.u));saved=0;mix();show('app');cards();draw();keep()};
+const take=async(f)=>{const v=js(await f.text());if(!isPc(v))return v&&v.kind==='phone'?'폰에서 보낸 파일이에요. "PC 가계부" 파일을 골라 주세요.':'가계부 파일이 아니에요. "PC 가계부" 파일을 골라 주세요.';const old=js(get('base'));if(isPc(old)&&v.at<old.at)return `지금 것보다 예전 파일이에요. (${when(v.at)}) OneDrive가 새 파일을 받는 중일 수 있어요.`;
+if(box){let d;try{d=await LOCK.read(box,v)}catch(e){return '비밀번호 열쇠가 다른 가계부예요. 잠근 뒤 새 파일로 바꿔 주세요.'}const same=isPc(old)&&v.at===old.at;await line;put('base',JSON.stringify(v));box={...box,pw:v.pw,rc:v.rc};use(d,v.at,ops);return same?'지금 보던 것과 같은 파일이에요.':''}
+put('base',JSON.stringify(v));return ''};
+const draw=()=>{const q=L.month(s.S,s.m),o=L.idx(s.m);$('mo').textContent=Number(s.m.slice(5))+'월';$('left').innerHTML=W(q.left)+'<small>원</small>';$('left').style.color=q.left<0?'var(--red)':'';$('out').textContent=W(q.out);$('net').textContent=W(q.net);$('pct').style.width=Math.min(100,q.net>0?q.out/q.net*100:100)+'%';
+$('sum').innerHTML=L.CARDS.map(k=>`<div class="li"><span><i class="dot" style="background:var(${K[k]})"></i>${k}${q.ins[k]?`<small>할부 ${W(q.ins[k])} 포함</small>`:''}</span><b>${W(q.use[k]+q.ins[k])}</b></div>`).join('')+`<div class="li"><span>보험, 고정 출금</span><b>${W(q.boS+q.fxS)}</b></div><div class="li t"><span>모두 합계</span><b>${W(q.out)}</b></div>`;
+const by={};q.E.forEach(e=>(by[e.d]=by[e.d]||[]).push(e));$('list').innerHTML=Object.keys(by).sort().reverse().map(d=>`<div class="dy"><span>${Number(d.slice(8))}일 ${D.W[D.dow(d)]}</span><b>${W(L.sum(by[d].map(e=>e.a)))}</b></div>`+by[d].map(e=>`<button type="button" class="it" data-id="${esc(e.id)}" style="background:color-mix(in srgb,var(${K[e.k]}) 20%,var(--bg))"><i class="dot" style="background:var(${K[e.k]});margin:0"></i><span>${esc(e.n)}</span><b>${W(e.a)}</b></button>`).join('')).join('')||'<p class="m" style="padding:14px 0">아직 적은 것이 없어요.</p>';
+$('nx').disabled=o>=L.idx(ym);note()};
+const cards=()=>{$('cd').innerHTML=L.CARDS.map(k=>`<button type="button" data-k="${k}" style="--k:var(${K[k]})" aria-pressed="${k===s.k}">${k}</button>`).join('')};
+const open=e=>{s.ed=e?e.id:'';if(e)s.k=e.k;$('fa').value=e?W(e.a):'';$('fn').value=e?e.n:'';$('fd').value=e?e.d:s.m===ym?today:s.m+'-01';$('dt').textContent=e?'고치기':'적기';$('go').textContent=e?'고치기':'넣기';$('dl').hidden=!e;$('ms').textContent='';cards();if(!$('dg').open)$('dg').showModal();$('fa').focus()};
+$('op').onclick=()=>open();$('cl').onclick=()=>$('dg').close();$('dg').onclick=e=>{if(e.target===$('dg'))$('dg').close()};
+$('cd').onclick=e=>{const b=e.target.closest('button');if(b){s.k=b.dataset.k;cards()}};
+$('fa').oninput=()=>{const v=$('fa').value.replace(/\D/g,'').slice(0,10);$('fa').value=v?W(Number(v)):''};
+$('list').onclick=e=>{const b=e.target.closest('.it');if(b)open(s.S.E.find(x=>x.id===b.dataset.id))};
+$('dl').onclick=()=>{act({op:'del',id:s.ed});$('dg').close();draw()};
+$('fm').onsubmit=e=>{e.preventDefault();const a=Number($('fa').value.replace(/\D/g,'')),n=$('fn').value.trim(),d=$('fd').value;if(!a){$('ms').textContent='금액을 적어 주세요';$('fa').focus();return}if(!n){$('ms').textContent='품목을 적어 주세요';$('fn').focus();return}if(!d){$('ms').textContent='날짜를 골라 주세요';return}
+if(s.ed){act({op:'put',e:{id:s.ed,d,k:s.k,n,a,m:s.S.E.find(x=>x.id===s.ed).m||''}});s.m=d.slice(0,7);$('dg').close()}else{act({op:'put',e:{id:uid(),d,k:s.k,n,a,m:''}});s.m=d.slice(0,7);$('fa').value=$('fn').value='';$('ms').textContent=n+' '+W(a)+'원 넣었어요';$('fa').focus()}draw()};
+const go=n=>{s.m=L.ym(L.idx(s.m)+n);draw()};$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);
+// 공유 창의 "파일에 저장"으로 내보낸다. 공유를 쓸 수 없는 곳에서는 내려받는다
+const out=async(name,text)=>{const f=new File([text],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]});const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+$('sv').onclick=async()=>{if(!ops.length)return;const n=ops.length;say('r1','m','저장 창을 여는 중이에요.');try{const x=await LOCK.seal(box,{ops});await out('MY LEDGER phone.json',JSON.stringify({app:'MY LEDGER',kind:'phone',at:new Date().toISOString(),v:1,iv:x.iv,data:x.data}));saved=n;say('r1','m','OneDrive의 MY LEDGER 폴더에 넣었는지 확인해 주세요.');note()}catch(e){say('r1','no','저장하지 않았어요. 적은 것은 폰에 그대로 있어요. ('+(e.code||e.name||'')+')')}};
+$('fi').onchange=async()=>{const f=$('fi').files[0];if(!f)return;const m=await take(f).catch(()=>'파일을 읽지 못했어요.');$('fi').value='';say('r1',m?'no':'ok',m||'새 가계부로 바꿨어요.')};
+$('f0').onchange=async()=>{const f=$('f0').files[0];if(!f)return;const m=await take(f).catch(()=>'파일을 읽지 못했어요.');$('f0').value='';gate(m?'no':'ok',m||'파일을 받았어요. 비밀번호를 적어 주세요.');if(!m)$('pw').focus()};
+$('gf').onsubmit=async e=>{e.preventDefault();const p=$('pw').value;if(!p||$('gb').disabled)return;$('gb').disabled=true;say('gm','m','여는 중이에요.');let r=false;try{r=await enter(p);if(!r)say('gm','no','비밀번호가 맞지 않아요.')}catch(x){say('gm','no','가계부를 열지 못했어요. 파일을 다시 골라 주세요.')}$('gb').disabled=false;$('pw').value='';if(r)scrollTo(0,0)};
+$('lk').onclick=async()=>{await line;gate()};
+// 다른 앱에 5분 넘게 있다 오면 잠근다
+document.addEventListener('visibilitychange',async()=>{if(document.hidden)hid=Date.now();else if(box&&hid&&Date.now()-hid>300000){await line;gate('m','5분이 지나서 잠갔어요. 적은 것은 그대로 있어요.')}});
+gate();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+}
+</script></body></html>
